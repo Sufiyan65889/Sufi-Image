@@ -1,0 +1,241 @@
+
+    <html>
+    <head>
+        <title>View Hidden Image</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            :root {
+                --primary: #00ff99;
+                --secondary: #ff0066;
+                --dark: #0d0d0d;
+                --darker: #080808;
+                --light: #1a1a1a;
+                --lighter: #252525;
+            }
+            
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            
+            body { 
+                background-color: var(--dark); 
+                color: var(--primary); 
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+                line-height: 1.6;
+                padding: 0;
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background-image: 
+                    radial-gradient(circle at 10% 20%, rgba(255, 0, 102, 0.05) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(0, 255, 153, 0.05) 0%, transparent 20%);
+            }
+            
+            .container {
+                max-width: 500px;
+                width: 90%;
+                padding: 30px;
+                border: 1px solid var(--lighter);
+                border-radius: 12px;
+                background-color: var(--light);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                text-align: center;
+            }
+            
+            .logo {
+                font-size: 2.2rem;
+                font-weight: bold;
+                margin-bottom: 15px;
+                background: linear-gradient(45deg, var(--primary), var(--secondary));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                text-shadow: 0 0 15px rgba(0, 255, 153, 0.3);
+            }
+            
+            .tagline {
+                color: #aaa;
+                font-size: 1rem;
+                margin-bottom: 25px;
+            }
+            
+            .author {
+                color: var(--secondary);
+                font-size: 0.9rem;
+                margin-bottom: 30px;
+                font-style: italic;
+            }
+            
+            .form-group {
+                margin-bottom: 20px;
+                text-align: left;
+            }
+            
+            label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 500;
+                color: #ccc;
+            }
+            
+            input, button { 
+                padding: 14px 16px; 
+                margin: 8px 0; 
+                border-radius: 8px; 
+                border: 1px solid var(--lighter); 
+                font-size: 1rem; 
+                background-color: var(--darker); 
+                color: var(--primary); 
+                outline: none;
+                width: 100%;
+                transition: all 0.3s;
+            }
+            
+            input:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 2px rgba(0, 255, 153, 0.2);
+            }
+            
+            button { 
+                background: linear-gradient(45deg, var(--secondary), #ff0066cc);
+                color: white; 
+                cursor: pointer;
+                border: none;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+                margin-top: 10px;
+            }
+            
+            button:hover {
+                background: linear-gradient(45deg, #ff0066cc, var(--secondary));
+                box-shadow: 0 0 15px rgba(255, 0, 102, 0.4);
+            }
+            
+            #hiddenImage {
+                max-width: 100%;
+                margin-top: 20px;
+                border: 1px solid var(--lighter);
+                border-radius: 8px;
+            }
+            
+            .footer {
+                text-align: center;
+                margin-top: 30px;
+                color: #666;
+                font-size: 0.9rem;
+            }
+            
+            .notification {
+                padding: 15px 20px;
+                border-radius: 8px;
+                background: var(--light);
+                border-left: 4px solid var(--secondary);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+                margin-bottom: 20px;
+                display: none;
+            }
+            
+            .notification.show {
+                display: block;
+            }
+            
+            .notification.success {
+                border-left-color: var(--primary);
+            }
+            
+            .notification.error {
+                border-left-color: var(--secondary);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="logo">Sufi Photo Hide</div>
+            <div class="tagline">Secure Image Sharing</div>
+            <div class="author">by Sufi Team</div>
+            
+            <div id="notification" class="notification hidden"></div>
+            
+            <div id="passwordForm">
+                <div class="form-group">
+                    <label for="passwordInput">Enter Password to View Image:</label>
+                    <input type="password" id="passwordInput" placeholder="Enter the password" required autofocus>
+                </div>
+                
+                <button onclick="viewImage()">View Hidden Image</button>
+            </div>
+            
+            <div id="imageResult" style="display: none;">
+                <img id="hiddenImage">
+            </div>
+        </div>
+
+        <div class="footer">
+            Sufi Photo Hide by Sufiyan © 2025
+        </div>
+
+        <script>
+            function getCodeFromURL() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get('code');
+            }
+            
+            function showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = 'notification ' + type;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            function viewImage() {
+                const passwordInput = document.getElementById('passwordInput');
+                const code = getCodeFromURL();
+                
+                if (!passwordInput.value) {
+                    showNotification('Please enter the password', 'error');
+                    return;
+                }
+                
+                fetch('/view', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        code: code,
+                        password: passwordInput.value
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('hiddenImage').src = data.image;
+                        document.getElementById('imageResult').style.display = 'block';
+                        document.getElementById('passwordForm').style.display = 'none';
+                        showNotification('Image unlocked successfully!');
+                    } else {
+                        showNotification('Error: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('An error occurred', 'error');
+                });
+            }
+            
+            // Focus on password input when page loads
+            window.onload = function() {
+                document.getElementById('passwordInput').focus();
+            };
+        </script>
+    </body>
+    </html>
+    
